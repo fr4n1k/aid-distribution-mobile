@@ -1,19 +1,47 @@
-import { View, Text, StyleSheet, ScrollView, ActivityIndicator, Dimensions } from 'react-native';
+import { View, StyleSheet, ScrollView, Dimensions } from 'react-native';
 import { PieChart, LineChart } from 'react-native-chart-kit';
+import { Card, Text, Spinner } from '../ui';
 
+/**
+ * Props for the ChartsView component
+ */
 interface ChartsViewProps {
+  /** Array of status data for the pie chart */
   statusData: Array<{ status: string; count: number }>;
+  /** Array of time series data for the line chart */
   timeSeriesData: Array<{ date: string; count: number }>;
+  /** Loading state indicator */
   loading: boolean;
 }
 
+/** Window width used for responsive chart sizing */
 const { width } = Dimensions.get('window');
 
+/**
+ * Charts view component that displays distribution statistics.
+ * Shows a pie chart for distributions by status and a line chart
+ * for distributions over time. Handles loading and empty states.
+ *
+ * @example
+ * ```tsx
+ * <ChartsView
+ *   statusData={[
+ *     { status: 'Completed', count: 10 },
+ *     { status: 'In Progress', count: 5 }
+ *   ]}
+ *   timeSeriesData={[
+ *     { date: '2024-01-01', count: 5 },
+ *     { date: '2024-02-01', count: 8 }
+ *   ]}
+ *   loading={false}
+ * />
+ * ```
+ */
 export const ChartsView = ({ statusData, timeSeriesData, loading }: ChartsViewProps) => {
   if (loading) {
     return (
       <View style={styles.centered}>
-        <ActivityIndicator size="large" color="#3b82f6" />
+        <Spinner size="lg" label="Loading charts..." showLabel />
       </View>
     );
   }
@@ -67,15 +95,19 @@ export const ChartsView = ({ statusData, timeSeriesData, loading }: ChartsViewPr
   return (
     <ScrollView style={styles.container}>
       <View style={styles.content}>
-        <Text style={styles.title}>Distribution Statistics</Text>
+        <Text variant="h2" style={styles.title}>
+          Distribution Statistics
+        </Text>
 
-        <View style={styles.chartSection}>
-          <Text style={styles.chartTitle}>Distributions by Status</Text>
+        <Card padding="md" style={styles.card}>
+          <Text variant="h3" style={styles.chartTitle}>
+            Distributions by Status
+          </Text>
           <View style={styles.chartContainer}>
             {pieData.length > 0 ? (
               <PieChart
                 data={pieData}
-                width={width - 32}
+                width={width - 80}
                 height={220}
                 chartConfig={chartConfig}
                 accessor="population"
@@ -84,18 +116,22 @@ export const ChartsView = ({ statusData, timeSeriesData, loading }: ChartsViewPr
                 absolute
               />
             ) : (
-              <Text style={styles.noData}>No data available</Text>
+              <Text variant="body" color="#6b7280" style={styles.noData}>
+                No data available
+              </Text>
             )}
           </View>
-        </View>
+        </Card>
 
-        <View style={styles.chartSection}>
-          <Text style={styles.chartTitle}>Distributions Over Time</Text>
+        <Card padding="md" style={styles.card}>
+          <Text variant="h3" style={styles.chartTitle}>
+            Distributions Over Time
+          </Text>
           <View style={styles.chartContainer}>
             {timeSeriesData.length > 0 ? (
               <LineChart
                 data={lineChartData}
-                width={width - 64}
+                width={width - 80}
                 height={220}
                 chartConfig={chartConfig}
                 bezier
@@ -105,10 +141,12 @@ export const ChartsView = ({ statusData, timeSeriesData, loading }: ChartsViewPr
                 }}
               />
             ) : (
-              <Text style={styles.noData}>No data available</Text>
+              <Text variant="body" color="#6b7280" style={styles.noData}>
+                No data available
+              </Text>
             )}
           </View>
-        </View>
+        </Card>
       </View>
     </ScrollView>
   );
@@ -128,52 +166,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   title: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#111827',
     marginBottom: 24,
   },
-  chartSection: {
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    padding: 16,
+  card: {
     marginBottom: 24,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
   },
   chartTitle: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: '#111827',
     marginBottom: 16,
   },
   chartContainer: {
     alignItems: 'center',
   },
-  legend: {
-    marginTop: 16,
-  },
-  legendItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  legendColor: {
-    width: 16,
-    height: 16,
-    borderRadius: 8,
-    marginRight: 8,
-  },
-  legendText: {
-    fontSize: 14,
-    color: '#111827',
-  },
   noData: {
-    fontSize: 14,
-    color: '#6b7280',
     fontStyle: 'italic',
     paddingVertical: 40,
   },

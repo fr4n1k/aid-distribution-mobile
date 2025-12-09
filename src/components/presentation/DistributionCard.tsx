@@ -1,77 +1,116 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, StyleSheet, TouchableOpacity } from 'react-native';
 import type { Distribution } from '../../types';
+import { Card, Text, Badge, BadgeVariant } from '../ui';
 
+/**
+ * Props for the DistributionCard component
+ */
 interface DistributionCardProps {
+  /** The distribution data to display */
   distribution: Distribution;
+  /** Callback function when the card is pressed */
   onPress: () => void;
 }
 
+/**
+ * Card component that displays a summary of a distribution.
+ * Shows region, status, date, aid type, beneficiaries count, and delivery channel.
+ * Clickable to navigate to the distribution details.
+ *
+ * @example
+ * ```tsx
+ * <DistributionCard
+ *   distribution={distribution}
+ *   onPress={() => navigate(`/distribution/${distribution.id}`)}
+ * />
+ * ```
+ */
 export const DistributionCard: React.FC<DistributionCardProps> = ({
   distribution,
   onPress,
 }) => {
-  const getStatusColor = (status: string) => {
+  /**
+   * Maps a distribution status to the corresponding Badge variant
+   * @param status - The distribution status string
+   * @returns The Badge variant that matches the status
+   */
+  const getStatusVariant = (status: string): BadgeVariant => {
     switch (status) {
       case 'Completed':
-        return '#10b981';
+        return 'success';
       case 'In Progress':
-        return '#f59e0b';
+        return 'warning';
       case 'Planned':
-        return '#3b82f6';
+        return 'info';
       case 'Cancelled':
-        return '#ef4444';
+        return 'error';
       default:
-        return '#6b7280';
+        return 'default';
     }
   };
 
   return (
-    <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.7}>
-      <View style={styles.header}>
-        <Text style={styles.region}>{distribution.region}</Text>
-        <View
-          style={[styles.statusBadge, { backgroundColor: getStatusColor(distribution.status) }]}
-        >
-          <Text style={styles.statusText}>{distribution.status}</Text>
+    <TouchableOpacity onPress={onPress} activeOpacity={0.7}>
+      <Card padding="none" style={styles.card}>
+        <View style={styles.cardContent}>
+          <View style={styles.header}>
+            <Text variant="h3" style={styles.region}>
+              {distribution.region}
+            </Text>
+            <Badge variant={getStatusVariant(distribution.status)} size="md">
+              {distribution.status}
+            </Badge>
+          </View>
+
+          <View style={styles.row}>
+            <Text variant="label" color="#6b7280">
+              Date:
+            </Text>
+            <Text variant="body" weight="medium">
+              {new Date(distribution.date).toLocaleDateString()}
+            </Text>
+          </View>
+
+          <View style={styles.row}>
+            <Text variant="label" color="#6b7280">
+              Aid Type:
+            </Text>
+            <Text variant="body" weight="medium">
+              {distribution.aidType}
+            </Text>
+          </View>
+
+          <View style={styles.row}>
+            <Text variant="label" color="#6b7280">
+              Beneficiaries:
+            </Text>
+            <Text variant="body" weight="medium">
+              {distribution.beneficiaries.toLocaleString()}
+            </Text>
+          </View>
+
+          <View style={styles.row}>
+            <Text variant="label" color="#6b7280">
+              Channel:
+            </Text>
+            <Text variant="body" weight="medium">
+              {distribution.deliveryChannel}
+            </Text>
+          </View>
         </View>
-      </View>
-
-      <View style={styles.row}>
-        <Text style={styles.label}>Date:</Text>
-        <Text style={styles.value}>{new Date(distribution.date).toLocaleDateString()}</Text>
-      </View>
-
-      <View style={styles.row}>
-        <Text style={styles.label}>Aid Type:</Text>
-        <Text style={styles.value}>{distribution.aidType}</Text>
-      </View>
-
-      <View style={styles.row}>
-        <Text style={styles.label}>Beneficiaries:</Text>
-        <Text style={styles.value}>{distribution.beneficiaries.toLocaleString()}</Text>
-      </View>
-
-      <View style={styles.row}>
-        <Text style={styles.label}>Channel:</Text>
-        <Text style={styles.value}>{distribution.deliveryChannel}</Text>
-      </View>
+      </Card>
     </TouchableOpacity>
   );
 };
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    padding: 16,
     marginHorizontal: 16,
     marginVertical: 8,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
+  },
+  cardContent: {
+    padding: 16,
   },
   header: {
     flexDirection: 'row',
@@ -80,33 +119,12 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   region: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: '#111827',
     flex: 1,
-  },
-  statusBadge: {
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-    borderRadius: 12,
-  },
-  statusText: {
-    color: '#fff',
-    fontSize: 12,
-    fontWeight: '600',
+    marginRight: 12,
   },
   row: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     marginTop: 8,
-  },
-  label: {
-    fontSize: 14,
-    color: '#6b7280',
-  },
-  value: {
-    fontSize: 14,
-    color: '#111827',
-    fontWeight: '500',
   },
 });

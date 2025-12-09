@@ -1,5 +1,13 @@
 import type { Distribution } from '../types';
 
+/**
+ * Mock distribution data for testing and development.
+ * Contains sample humanitarian aid distributions across different regions,
+ * with various statuses, aid types, and delivery channels.
+ *
+ * This data is used by both the direct API client and MSW handlers
+ * to simulate backend responses.
+ */
 export const mockDistributions: Distribution[] = [
   {
     id: 'dst-001',
@@ -161,6 +169,18 @@ export const mockDistributions: Distribution[] = [
   },
 ];
 
+/**
+ * Extracts and returns a sorted list of unique regions from the mock distributions.
+ * Useful for populating region filter dropdowns or validating region inputs.
+ *
+ * @returns Array of unique region names in alphabetical order
+ *
+ * @example
+ * ```ts
+ * const regions = getUniqueRegions();
+ * // ['Central Region', 'Eastern Province', 'Northern Region', ...]
+ * ```
+ */
 export const getUniqueRegions = (): string[] => {
   return Array.from(new Set(mockDistributions.map((d) => d.region))).sort();
 };

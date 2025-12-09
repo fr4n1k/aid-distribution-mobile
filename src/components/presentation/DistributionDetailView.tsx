@@ -1,21 +1,41 @@
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  ActivityIndicator,
-  RefreshControl,
-} from 'react-native';
+import { View, StyleSheet, ScrollView, RefreshControl } from 'react-native';
 import type { Distribution } from '../../types';
+import { Card, Text, Badge, Spinner, BadgeVariant } from '../ui';
 
+/**
+ * Props for the DistributionDetailView component
+ */
 interface DistributionDetailViewProps {
+  /** The distribution data to display, or null if not loaded */
   distribution: Distribution | null;
+  /** Loading state indicator */
   loading: boolean;
+  /** Error object if the request failed */
   error: Error | null;
+  /** Optional callback for pull-to-refresh */
   onRefresh?: () => void;
+  /** Refreshing state indicator */
   refreshing?: boolean;
 }
 
+/**
+ * Detailed view component for a single distribution.
+ * Displays comprehensive information including region, date, status,
+ * aid type, delivery channel, total beneficiaries, and beneficiary list.
+ * Handles loading, error, and not-found states.
+ * Supports pull-to-refresh functionality.
+ *
+ * @example
+ * ```tsx
+ * <DistributionDetailView
+ *   distribution={distribution}
+ *   loading={false}
+ *   error={null}
+ *   onRefresh={handleRefresh}
+ *   refreshing={isRefreshing}
+ * />
+ * ```
+ */
 export const DistributionDetailView = ({
   distribution,
   loading,
@@ -26,7 +46,7 @@ export const DistributionDetailView = ({
   if (loading && !refreshing) {
     return (
       <View style={styles.centered}>
-        <ActivityIndicator size="large" color="#3b82f6" />
+        <Spinner size="lg" label="Loading distribution..." showLabel />
       </View>
     );
   }
@@ -34,7 +54,9 @@ export const DistributionDetailView = ({
   if (error) {
     return (
       <View style={styles.centered}>
-        <Text style={styles.errorText}>Error: {error.message}</Text>
+        <Text variant="body" color="#ef4444">
+          Error: {error.message}
+        </Text>
       </View>
     );
   }
@@ -42,23 +64,30 @@ export const DistributionDetailView = ({
   if (!distribution) {
     return (
       <View style={styles.centered}>
-        <Text style={styles.errorText}>Distribution not found</Text>
+        <Text variant="body" color="#ef4444">
+          Distribution not found
+        </Text>
       </View>
     );
   }
 
-  const getStatusColor = (status: string) => {
+  /**
+   * Maps a distribution status to the corresponding Badge variant
+   * @param status - The distribution status string
+   * @returns The Badge variant that matches the status
+   */
+  const getStatusVariant = (status: string): BadgeVariant => {
     switch (status) {
       case 'Completed':
-        return '#10b981';
+        return 'success';
       case 'In Progress':
-        return '#f59e0b';
+        return 'warning';
       case 'Planned':
-        return '#3b82f6';
+        return 'info';
       case 'Cancelled':
-        return '#ef4444';
+        return 'error';
       default:
-        return '#6b7280';
+        return 'default';
     }
   };
 
@@ -72,63 +101,89 @@ export const DistributionDetailView = ({
       }
     >
       <View style={styles.content}>
-        <Text style={styles.title}>Distribution Details</Text>
+        <Text variant="h2" style={styles.title}>
+          Distribution Details
+        </Text>
 
-        <View style={styles.section}>
-          <Text style={styles.label}>Region</Text>
-          <Text style={styles.value}>{distribution.region}</Text>
-        </View>
+        <Card padding="md" style={styles.card}>
+          <Text variant="caption" style={styles.label}>
+            REGION
+          </Text>
+          <Text variant="h3">{distribution.region}</Text>
+        </Card>
 
-        <View style={styles.section}>
-          <Text style={styles.label}>Date</Text>
-          <Text style={styles.value}>
+        <Card padding="md" style={styles.card}>
+          <Text variant="caption" style={styles.label}>
+            DATE
+          </Text>
+          <Text variant="body" weight="medium">
             {new Date(distribution.date).toLocaleDateString('en-US', {
               year: 'numeric',
               month: 'long',
               day: 'numeric',
             })}
           </Text>
-        </View>
+        </Card>
 
-        <View style={styles.section}>
-          <Text style={styles.label}>Status</Text>
-          <View
-            style={[styles.statusBadge, { backgroundColor: getStatusColor(distribution.status) }]}
-          >
-            <Text style={styles.statusText}>{distribution.status}</Text>
-          </View>
-        </View>
+        <Card padding="md" style={styles.card}>
+          <Text variant="caption" style={styles.label}>
+            STATUS
+          </Text>
+          <Badge variant={getStatusVariant(distribution.status)} size="lg">
+            {distribution.status}
+          </Badge>
+        </Card>
 
         <View style={styles.row}>
-          <View style={styles.halfSection}>
-            <Text style={styles.label}>Aid Type</Text>
-            <Text style={styles.value}>{distribution.aidType}</Text>
-          </View>
+          <Card padding="md" style={styles.halfCard}>
+            <Text variant="caption" style={styles.label}>
+              AID TYPE
+            </Text>
+            <Text variant="body" weight="medium">
+              {distribution.aidType}
+            </Text>
+          </Card>
 
-          <View style={styles.halfSection}>
-            <Text style={styles.label}>Delivery Channel</Text>
-            <Text style={styles.value}>{distribution.deliveryChannel}</Text>
-          </View>
+          <Card padding="md" style={styles.halfCard}>
+            <Text variant="caption" style={styles.label}>
+              DELIVERY CHANNEL
+            </Text>
+            <Text variant="body" weight="medium">
+              {distribution.deliveryChannel}
+            </Text>
+          </Card>
         </View>
 
-        <View style={styles.section}>
-          <Text style={styles.label}>Total Beneficiaries</Text>
-          <Text style={styles.largeValue}>{distribution.beneficiaries.toLocaleString()}</Text>
-        </View>
+        <Card padding="md" style={styles.card}>
+          <Text variant="caption" style={styles.label}>
+            TOTAL BENEFICIARIES
+          </Text>
+          <Text variant="h1" style={styles.largeValue}>
+            {distribution.beneficiaries.toLocaleString()}
+          </Text>
+        </Card>
 
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Beneficiaries</Text>
+        <Card padding="md" style={styles.card}>
+          <Text variant="h3" style={styles.sectionTitle}>
+            Beneficiaries
+          </Text>
           {distribution.beneficiaryList && distribution.beneficiaryList.length > 0 ? (
             distribution.beneficiaryList.map((beneficiary) => (
               <View key={beneficiary.id} style={styles.beneficiaryItem}>
-                <Text style={styles.beneficiaryName}>{beneficiary.name}</Text>
-                <Text style={styles.beneficiaryId}>{beneficiary.id}</Text>
+                <Text variant="body" weight="medium">
+                  {beneficiary.name}
+                </Text>
+                <Text variant="caption" color="#6b7280">
+                  {beneficiary.id}
+                </Text>
               </View>
             ))
           ) : (
-            <Text style={styles.emptyText}>No beneficiaries listed</Text>
+            <Text variant="body" color="#6b7280" style={styles.emptyText}>
+              No beneficiaries listed
+            </Text>
           )}
-        </View>
+        </Card>
       </View>
     </ScrollView>
   );
@@ -148,76 +203,30 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 20,
   },
-  errorText: {
-    color: '#ef4444',
-    fontSize: 16,
-  },
   title: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#111827',
     marginBottom: 24,
   },
-  section: {
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    padding: 16,
+  card: {
     marginBottom: 16,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
-    shadowRadius: 2,
-    elevation: 2,
   },
   row: {
     flexDirection: 'row',
     gap: 16,
     marginBottom: 16,
   },
-  halfSection: {
+  halfCard: {
     flex: 1,
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    padding: 16,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
-    shadowRadius: 2,
-    elevation: 2,
   },
   label: {
-    fontSize: 12,
-    color: '#6b7280',
-    marginBottom: 4,
+    marginBottom: 8,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
-  value: {
-    fontSize: 16,
-    color: '#111827',
-    fontWeight: '500',
-  },
   largeValue: {
-    fontSize: 32,
-    color: '#111827',
-    fontWeight: 'bold',
-  },
-  statusBadge: {
-    alignSelf: 'flex-start',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 16,
-  },
-  statusText: {
-    color: '#fff',
-    fontSize: 14,
-    fontWeight: '600',
+    marginTop: 4,
   },
   sectionTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#111827',
-    marginBottom: 12,
+    marginBottom: 16,
   },
   beneficiaryItem: {
     flexDirection: 'row',
@@ -227,18 +236,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: '#e5e7eb',
   },
-  beneficiaryName: {
-    fontSize: 14,
-    color: '#111827',
-    fontWeight: '500',
-  },
-  beneficiaryId: {
-    fontSize: 12,
-    color: '#6b7280',
-  },
   emptyText: {
-    fontSize: 14,
-    color: '#6b7280',
     fontStyle: 'italic',
   },
 });
